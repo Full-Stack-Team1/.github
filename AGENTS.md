@@ -126,7 +126,7 @@
 - 영역별 과제 명세 필수·선택 항목은 1절 "과제 명세" 표를 따른다. 아래 표와 다르면 명세가 우선이다.
 
 - 기준 문서: `blog-cms`의 `/front/button_action.md`(버튼마다 지금 동작·서버 연결 시 할 일·API·검증·오류 문구). 아래 "절"은 이 문서의 절 번호다. 프론트 화면은 `/front/src/screens/…`, 더미 데이터는 `/front/src/dummy/…`에서 확인한다.
-- `button_action.md`의 0절 "스택"과 0-2절 표는 2026-11-25 D1(SQLite) 기준으로 고쳤다(blog-cms #28). **구현은 1절 "확정 기술 스택"(Express on Workers + D1)을 따른다.** API 주소·요청·응답 모양은 그대로 따른다.
+- `button_action.md`의 0절 "스택"과 0-2절 표는 2026-11-25 D1(SQLite) 기준으로 고쳤다(blog-cms #28). 2026-12-03 과제 명세(JWT·bcrypt 로그인, TipTap 본문, 슬러그, 정렬, 답글·신고·관리자)도 반영했다(blog-cms #65·#66). **구현은 1절 "확정 기술 스택"(Express on Workers + D1)과 과제 명세를 따른다.** API 주소·요청·응답 모양은 그대로 따른다.
 - 각자 맡은 영역의 API·D1 표·마이그레이션·테스트를 만든다. 다른 사람 영역의 표·API를 바꿔야 하면 이슈에서 해당 담당자와 먼저 범위를 정한다. 여러 영역이 함께 쓰는 표(예: 글·댓글이 참조하는 사용자 표)는 이슈에 연결 관계를 적고 관련 담당자 모두에게 검토를 요청한다.
 - 구현 순서: ① 로그인·사용자(박세웅)와 공통 기반이 먼저 있어야 다른 API가 "누가 요청했는지"를 안다 → ② 글·카테고리·첨부(정민성), 댓글(박세웅) → ③ 목록·검색·통계·캐싱·SEO(최성원).
 - 아래 표 이름은 제안이다. 최종 이름·열은 담당자가 설계하고 최성원이 스키마를 검토한다.
@@ -137,7 +137,7 @@
 | --- | --- | --- | --- |
 | 자동저장·임시저장 | 글쓰기 `/blog/write` 위 막대 | `POST /api/posts/drafts`, `PUT /api/posts/drafts/:draftId`, `GET /api/posts/drafts/count`, `GET /api/posts/drafts`, `GET/DELETE /api/posts/drafts/:id` | 1-1, 1-2, 1-4 |
 | 발행·수정 | 글쓰기 [발행] 창 | `GET /api/posts/publish-defaults`, `POST /api/posts/:id/publish`(카테고리·주제·공개 범위·태그·옵션·대표 사진 `coverPhotoId`), `GET /api/posts/:id` | 1-3 |
-| 글 읽기 | 글 보기 `/blog/p/:id`, 내 블로그·남의 블로그 `/blog/me`·`/blog/u/:id` | `GET /api/posts/:id`, `GET /api/blogs/:userId`의 글 목록(카테고리별, 페이지 나누기·정렬은 명세 필수). 글 주소는 슬러그로 바뀐다(최성원 "SEO 친화 URL") | 8-4, 8-5 |
+| 글 읽기 | 글 보기 `/blog/p/:slug`(명세 필수 슬러그 주소, 지금 화면은 `/blog/p/:id`), 내 블로그·남의 블로그 `/blog/me`·`/blog/u/:id` | `GET /api/posts/:id`, `GET /api/blogs/:userId`의 글 목록(카테고리별, 페이지 나누기·정렬은 명세 필수). 글 주소는 슬러그로 바뀐다(최성원 "SEO 친화 URL") | 8-4, 8-5 |
 | 글 관리 | 블로그 관리 > 글 관리 `/blog/manage/posts` | `GET /api/manage/posts?state=&category=&page=&sort=&field=&q=`(정렬 `sort`는 명세 필수로 추가), `PATCH /api/posts/bulk`, `PATCH /api/posts/:id`, `DELETE /api/posts` | 8-13 |
 | 페이지·공지·서식 | `/blog/manage/pages`·`notices`·`templates` | `GET/DELETE /api/manage/{pages\|notices\|templates}` | 8-13 |
 | 카테고리 | 블로그 관리 > 카테고리, 발행 창, 블로그 왼쪽 메뉴 | `GET /api/categories`, `PUT /api/categories`(트리·순서, 글 있는 카테고리 삭제는 409), `GET /api/blogs/:userId/categories`, 카테고리 표시 설정 `PATCH /api/blog/settings { category }` | 1-3, 8-5, 8-13 |
@@ -199,7 +199,7 @@
 
 | 할 일 | 이유 | 담당 |
 | --- | --- | --- |
-| 회원가입·로그인 API와 로그인·회원가입 화면 | 명세 필수인 이메일·비밀번호 회원가입·로그인(JWT·bcrypt)과 추가 방식인 Google OAuth 모두 문서에는 `GET /api/me`·`DELETE /api/session`만 있다. Google Cloud 콘솔의 OAuth 클라이언트(승인된 리디렉션 주소 등록), 로그인 시작·콜백 API, 로그인 화면이 필요하다. OAuth 클라이언트는 2026-11-25 팀장이 발급했다(Google Cloud 프로젝트 `blog-cms-515807`, 클라이언트 `blog-cms-local`, 리디렉션 `http://localhost:8787/api/auth/google/callback`, 테스트 사용자 3명). 값은 팀장이 DM으로 전달하고 각자 맨 위 `/.dev.vars`에 둔다 | API 박세웅, 로그인 화면 프론트(팀장) |
+| 회원가입·로그인 API와 로그인·회원가입 화면 | 명세 필수인 이메일·비밀번호 회원가입·로그인(bcrypt 해시, JWT 발급)과 추가 방식인 Google 로그인(로그인 뒤 같은 JWT 발급)의 API, 로그인·회원가입 화면이 필요하다. 방법은 `button_action.md` 0절·9절에 적었다(blog-cms #65). OAuth 클라이언트는 2026-11-25 팀장이 발급했다(Google Cloud 프로젝트 `blog-cms-515807`, 클라이언트 `blog-cms-local`, 리디렉션 `http://localhost:8787/api/auth/google/callback`, 테스트 사용자 3명). 값은 팀장이 DM으로 전달하고 각자 맨 위 `/.dev.vars`에 둔다 | API 박세웅, 로그인·회원가입 화면 프론트 |
 | 공개 범위 문장 고치기 | 기준은 `button_action.md` 8-1절(2026-11-20 결정: 글마다 공개/비공개, 다른 사람은 공개 글만, 작성자는 모두)이다. 문서는 2026-11-25 8-1절 기준으로 고쳤다(blog-cms #37: 저장 값은 화면과 같은 소문자, 이웃공개·서로이웃공개는 이웃 기능 전까지 받지 않음). 피드·검색·이웃·남의 블로그 글 목록이 이 기준으로 공개 글을 보여 준다 | 정민성(글 권한) |
 | 글 종류(공지·서식·페이지) 저장 | 관리 메뉴 [글쓰기 ⌄]가 `/blog/write?type=notice\|template\|page`로 가지만 저장 형식이 없다 → `posts`에 종류 열 | 정민성 |
 | 기존 글 불러와 수정·삭제 | 글 관리 [수정]과 글 화면 ⋯ [수정하기]가 `/blog/write?id=`로 가지만 불러오기가 없다 → `GET /api/posts/:id?for=edit`(편집기 형식 + revision). 글 화면 ⋯ [삭제하기]는 `DELETE /api/posts { ids: [id] }`(8-4) | 정민성(프론트 연결은 프론트) |
