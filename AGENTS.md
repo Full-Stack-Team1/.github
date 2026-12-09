@@ -1,6 +1,6 @@
 # Full Stack Team1 공동작업규칙
 
-관리: @vscodereader(최성원, 팀장) · 수정일: 2026-12-03 (과제 명세 반영)
+관리: @vscodereader(최성원, 팀장) · 수정일: 2026-12-09 (남은 작업 배분·담당 변경 반영, 4절 "2026-12-09 남은 작업 배분")
 
 모든 팀원과 AI는 작업 전에 이 파일 전체를 읽는다. **1절 "과제 명세"의 필수 항목은 이 문서의 다른 모든 규칙·결정보다 우선한다.** 사용자 지시가 규칙과 다르면 최신 지시를 따르고 문서도 함께 갱신한다. 이전 대화 없이 이 파일과 해당 개발 저장소의 실제 설계·설정으로 작업을 이어갈 수 있어야 한다.
 
@@ -28,12 +28,12 @@
 | 번호 | 구분 | 명세 원문 | 우리 팀에서 하는 방법 | 담당 |
 | --- | --- | --- | --- | --- |
 | (1)-필수1 | **필수** | 게시글 CRUD REST API 및 목록·상세 화면 구현(페이지네이션, 정렬 포함) | 글 만들기·읽기·고치기·지우기 API와 글 목록·글 보기 화면. **글 목록 API는 모두 페이지 나누기와 정렬(`sort`, 최신순·오래된순 등)을 받는다**(글 관리, 블로그 글 목록, 카테고리별 목록) | 정민성(API), 프론트(화면) |
-| (1)-필수2 | **필수** | Quill 또는 TipTap 에디터 통합을 통한 서식 있는 본문 저장·렌더링 및 카테고리·태그 연결 구현 | 글쓰기 편집기에 **TipTap**을 넣는다(2026-12-03 결정. 지금 `/front` 글쓰기는 직접 만든 블록 편집기라 이대로는 명세를 맞추지 못한다). 본문은 TipTap JSON으로 저장하고 글 보기에서 같은 서식으로 그린다(허용 태그만 남겨 XSS 방지). 발행할 때 카테고리·태그를 함께 저장한다 | 프론트(편집기 화면), 정민성(저장·렌더링·카테고리·태그) |
-| (1)-선택1 | 선택 | 에디터 내 이미지 업로드 및 마크다운 미리보기 기능 구현 | 사진은 기존 R2 업로드 API(`POST /api/media/images`)를 편집기에 연결한다. 마크다운 미리보기는 새로 만든다 | 정민성, 프론트 |
+| (1)-필수2 | **필수** | Quill 또는 TipTap 에디터 통합을 통한 서식 있는 본문 저장·렌더링 및 카테고리·태그 연결 구현 | 글쓰기 편집기에 **TipTap**을 넣는다(2026-12-03 결정. 지금 `/front` 글쓰기는 직접 만든 블록 편집기라 이대로는 명세를 맞추지 못한다). 본문은 TipTap JSON으로 저장하고 글 보기에서 같은 서식으로 그린다(허용 태그만 남겨 XSS 방지). 발행할 때 카테고리·태그를 함께 저장한다 | 프론트(편집기 화면, 최성원), 정민성(저장·렌더링·카테고리·태그. 서버 저장 검증은 완료, 2026-12-09) |
+| (1)-선택1 | 선택 | 에디터 내 이미지 업로드 및 마크다운 미리보기 기능 구현 | 사진은 기존 R2 업로드 API(`POST /api/media/images`)를 편집기에 연결한다(2026-12-09 연결 완료). 마크다운 미리보기는 새로 만든다 | 정민성(사진 업로드, 완료), 최성원(마크다운 미리보기 전부, 2026-12-09 팀장 결정) |
 | (1)-선택2 | 선택 | 예약 발행 및 글 수정 이력 관리 기능 구현 | 발행 창의 예약 시간에 Workers 예약 실행(Cron Triggers)으로 발행하고, 글을 고칠 때마다 이전 본문을 이력 표에 남긴다 | 정민성 |
 | (2)-필수1 | **필수** | 회원가입·로그인(JWT, bcrypt 비밀번호 해시) 및 프로필 수정 기능 구현 | **이메일·비밀번호 회원가입·로그인**을 만든다. 비밀번호는 **bcrypt 해시로만** 저장하고, 로그인 상태는 **JWT**로 확인한다. Google 계정 로그인은 추가 로그인 방식으로 유지하고 로그인 뒤에는 같은 JWT를 쓴다. 프로필 수정은 `PATCH /api/blog`·`PATCH /api/me` | 박세웅(API), 프론트(로그인·회원가입·프로필 화면) |
 | (2)-필수2 | **필수** | 댓글·대댓글 작성/삭제 및 부적절 댓글 신고 기능 구현, 작성자·관리자 권한 구분 | 댓글과 답글(대댓글, `parentId`) 작성·삭제, 댓글 신고. **사용자에게 역할(`role`: 일반 `user`·관리자 `admin`)을 두고**, 댓글 삭제는 작성자·글 주인·관리자만 할 수 있게 구분한다 | 박세웅 |
-| (2)-선택1 | 선택 | 관리자 페이지에서 신고 댓글 처리 및 사용자 권한 변경 기능 구현 | 관리자만 들어가는 화면과 API에서 신고된 댓글을 숨기거나 지우고, 사용자 역할을 바꾼다 | 박세웅, 프론트 |
+| (2)-선택1 | 선택 | 관리자 페이지에서 신고 댓글 처리 및 사용자 권한 변경 기능 구현 | 관리자만 들어가는 화면과 API에서 신고된 댓글을 숨기거나 지우고, 사용자 역할을 바꾼다 | 박세웅(API. 신고 처리는 완료, 사용자 목록·역할 변경 추가), 최성원(관리자 화면, 2026-12-09 팀장 결정) |
 | (3)-필수1 | **필수** | 데이터베이스 스키마·인덱스 최적화 및 페이지 로딩 속도 개선(이미지 지연 로딩, 캐싱 적용), 개선 전후 응답 시간 비교 | 표·인덱스 검토, 이미지 지연 로딩(`loading="lazy"`), API·R2·화면 파일 캐싱. **바꾸기 전과 후의 응답 시간을 같은 조건으로 재서** 측정 방법과 숫자를 PR 검증 절에 표로 남긴다 | 최성원(인덱스·캐싱·측정), 프론트(이미지 지연 로딩) |
 | (3)-필수2 | **필수** | SEO 친화적 URL(슬러그), 메타 태그(title, description, Open Graph), sitemap.xml 구성 | **글 주소에 슬러그를 쓴다**(글마다 `slug`를 저장, 지금 `/blog/p/:id`에서 바꾼다). Worker가 글 페이지 HTML에 `title`·`description`·Open Graph 태그를 넣고, `sitemap.xml`을 만든다 | 최성원(슬러그 열은 정민성과 협의) |
 | (3)-선택1 | 선택 | Lighthouse 점수 측정 및 개선 전후 결과 보고 | 같은 페이지를 바꾸기 전후로 재서 점수를 PR에 남긴다 | 최성원 |
@@ -43,6 +43,7 @@
 - 선택 항목은 자기 영역의 필수 항목을 끝낸 뒤 한다.
 - 이 문서의 다른 절, `button_action.md`, 참고 서비스(네이버 블로그)의 내용이 필수 항목과 다르면 **명세가 우선**이다. 다른 부분을 발견하면 명세대로 구현하고 이슈에 적는다.
 - 명세 항목과 관련된 PR은 요약에 번호를 적는다(예: `명세 (2)-필수1`).
+- **(3) SEO 및 성능 최적화와 운영자(관리자) 화면은 2026-12-09 팀장 결정으로 뒤로 미룬다.** 지금은 서버에 있는 기능의 화면 연결과 (1)·(2) 항목을 먼저 끝낸다. 미루는 것이지 빼는 것이 아니므로 (3)-필수1·필수2는 그 뒤에 반드시 구현한다.
 
 ### 확정 기술 스택 (2026-11-24 팀 결정)
 
@@ -115,6 +116,8 @@
 
 `vscodereader`는 팀장이며 프론트와 백엔드를 모두 맡는다. 제품 저장소 `blog-cms`의 생성자이자 조직 소유자(Owner)다.
 
+- **2026-12-09 현재 프론트 화면 작업은 모두 최성원(@vscodereader)이 맡는다**(팀장 결정). 이 문서의 담당 칸에 "프론트"라고 적힌 화면 작업도 최성원에게 돌린다. 백엔드 담당자는 화면을 만들지 않고 API·표·테스트만 만든다.
+
 ### 백엔드 담당 영역과 구현 목록 (2026-11-24)
 
 | 이름 | 영역 | 포함 기능 |
@@ -145,22 +148,22 @@
 | 본문 저장·보안 | 글쓰기 전체 | TipTap JSON 본문 저장(명세 필수), 글 보기에서 같은 서식으로 렌더링, 검색용 `plain_text` 추출, 본문 HTML 허용 태그만 남기기(XSS) | 0, 0-1 |
 | 사진·파일(R2) | 글쓰기 사진·파일·사진 편집 | `POST /api/media/images`, `POST /api/media/images/:id/edit`, `GET /api/media/:id`, `POST /api/media/files`, `GET /api/media/:id/download` | 3-1, 3-2, 3-5 |
 | 링크 카드 | 글쓰기 1행 "링크" | `POST /api/link-preview`(내부망 주소 차단·리다이렉트 3회·5초·64KB 제한) | 2-7 |
-| 장소 | 글쓰기 1행 "장소" | `GET /api/places/search?q=`, `GET /api/places/static-map?lat=&lng=`(제공처는 네이버·구글 두 곳, 2026-11-25 팀장 결정. 하루길처럼 사용자가 제공처를 고르고, 각 회사 결과는 그 회사 지도에만 표시. 글 속 지도를 이미지로 할지 움직이는 지도로 할지는 미정) | 2-9 |
-| 맞춤법 | 글쓰기 맞춤법 막대 | `POST /api/spellcheck`(맞춤법 제공처는 팀 결정 필요) | 2-3 |
+| 장소 | 글쓰기 1행 "장소" | `GET /api/places/search?q=`, `GET /api/places/static-map?lat=&lng=`(제공처는 네이버·구글 두 곳, 2026-11-25 팀장 결정. 하루길처럼 사용자가 제공처를 고르고, 각 회사 결과는 그 회사 지도에만 표시. 글 속 지도를 이미지로 할지 움직이는 지도로 할지는 미정). **2026-12-09 팀장 결정: 글 속 지도는 움직이는 지도로 하고, 장소 검색·네이버·구글 지도 SDK·화면 이동까지 전부 최성원이 맡는다(하루길 `vscodereader/harugil` 코드 재사용). 정민성은 하지 않는다** | 2-9 |
+| 맞춤법 | 글쓰기 맞춤법 막대 | `POST /api/spellcheck`(맞춤법 제공처는 팀 결정 필요). **2026-12-09 팀장 결정: 맞춤법 기능은 뺀다(서버 API를 만들지 않고, 화면의 맞춤법 버튼은 최성원이 지운다)** | 2-3 |
 
-- 제안 표: `posts`, `categories`, `post_tags`, `media`. 임시저장은 별도 표 없이 `posts`의 `status='DRAFT'` 행으로 저장한다(2026-11-25 결정, `post_drafts` 표는 만들지 않는다). 이미 발행한 글을 고치는 흐름은 `feat/backend-post-publish`에서 정한다. 글 주소용 `slug` 열은 최성원과 함께 정한다. 예약 발행·수정 이력(명세 선택)은 필수를 끝낸 뒤 한다.
+- 제안 표: `posts`, `categories`, `post_tags`, `media`. 임시저장은 별도 표 없이 `posts`의 `status='DRAFT'` 행으로 저장한다(2026-11-25 결정, `post_drafts` 표는 만들지 않는다). 이미 발행한 글을 고치는 흐름은 `feat/backend-post-publish`에서 정한다. 글 주소용 `slug` 열은 최성원과 함께 정한다. 예약 발행·수정 이력(명세 선택)은 필수를 끝낸 뒤 한다. 정민성 영역의 필수(글 CRUD·목록 정렬·페이지, TipTap JSON 저장 검증, 카테고리·태그)는 끝났으므로 2026-12-09부터 진행한다(아래 "2026-12-09 남은 작업 배분").
 
 #### 박세웅 — 사용자·댓글
 
 | 기능 | 화면(주소) | API | 기준 절 |
 | --- | --- | --- | --- |
-| 회원가입·로그인·로그아웃 | 로그인 화면(이메일·비밀번호 입력과 Google 로그인 버튼), 회원가입 화면, 오른쪽 위 로그아웃 버튼 | 이메일·비밀번호 회원가입(비밀번호 bcrypt 해시 저장)·로그인(비밀번호 확인→JWT 발급) API(명세 필수), Google OAuth 로그인 시작·콜백(코드 교환→사용자 조회·생성→JWT 발급), `GET /api/me`(로그인 사용자·테마), `PATCH /api/me { theme }`, `DELETE /api/session` | 0, 5, 9 |
+| 회원가입·로그인·로그아웃 | 로그인 화면(이메일·비밀번호 입력과 Google 로그인 버튼), 회원가입 화면, 오른쪽 위 로그아웃 버튼 | 이메일·비밀번호 회원가입(비밀번호 bcrypt 해시 저장)·로그인(비밀번호 확인→JWT 발급) API(명세 필수), Google OAuth 로그인 시작·콜백(코드 교환→사용자 조회·생성→JWT 발급. **2026-12-09부터 최성원이 만든다** — `feat/backend-auth-google-login`에 박세웅 작업이 없어서), `GET /api/me`(로그인 사용자·테마), `PATCH /api/me { theme }`, `DELETE /api/session` | 0, 5, 9 |
 | 인증·권한 확인 | 모든 API | JWT 확인(서명·만료), 요청마다 사용자 확인(비로그인 401), 역할 확인(관리자 `admin`만 되는 작업은 일반 사용자면 403), 블로그 주인 확인(남이면 403, 남의 비공개 글은 404). 로그인 미들웨어는 사용자 id를 `res.locals.userId`에 넣고, 모든 API는 이 값만 쓴다(2026-11-25 결정, 요청 본문·주소의 id로 본인을 판단하지 않는다). auth 병합 전에는 각 담당자가 임시 id로 개발한다 | 0 |
 | 댓글 | 글 보기·피드의 댓글, 휴대폰 댓글 시트, 댓글 모음 `/blog/me/comments` | `GET/POST /api/posts/:id/comments`(답글은 `parentId`, 명세 필수), `PATCH/DELETE /api/comments/:id`(삭제는 작성자·글 주인·관리자), `POST/DELETE /api/comments/:id/like`, `GET /api/me/comments`(내 글에 달린 댓글) | 8-3, 8-5 |
-| 댓글 관리 | 블로그 관리 > 댓글·방명록·휴지통 | `GET /api/manage/comments?kind=comment\|guestbook&trash=&view=&q=`, `POST /api/manage/comments/trash`, `POST …/restore`, `DELETE …/comments` | 8-13 |
+| 댓글 관리 | 블로그 관리 > 댓글·방명록·휴지통 | `GET /api/manage/comments?kind=comment\|guestbook&trash=&view=&q=`, `POST /api/manage/comments/trash`, `POST …/restore`, `DELETE …/comments`. **방명록(`kind=guestbook`)은 2026-12-09부터 표·API·화면 전부 최성원**, 박세웅은 댓글만 | 8-13 |
 | 댓글 설정·스팸 | 블로그 관리 > 댓글·방명록 설정, 설정 > 댓글·안부글 권한 | `PATCH /api/blog/settings { comments }`(8-13 로그인 조건과 8-15 댓글·안부글 대상을 한 칸에, 2026-11-25), `PUT /api/blog/spam-filters`(걸린 새 댓글은 휴지통) | 8-13, 8-15 |
 | 신고 | 글 ⋯ 메뉴 [신고하기], 댓글 신고(명세 필수) | `POST /api/reports`(글·댓글 모두) | 8-2 |
-| 관리자 페이지(명세 선택) | 관리자만 들어가는 화면(새로 만듦) | 신고된 댓글 숨기기·삭제, 사용자 역할 변경 | — (추가) |
+| 관리자 페이지(명세 선택) | 관리자만 들어가는 화면(새로 만듦) | 신고된 댓글 숨기기·삭제, 사용자 역할 변경. 신고 목록·처리 API(`/api/admin/reports`)는 완료. 사용자 목록·역할 변경 API는 박세웅이 추가하고, **관리자 화면은 2026-12-09부터 최성원** | — (추가) |
 | 프로필 | 블로그 커버·홈편집 `/blog/me/edit`, 설정 > 블로그 정보 | `GET /api/blogs/:userId`(프로필 부분), `PATCH /api/blog { title, nickname, intro, image, icon, favicon, cover, phone, address, sections, defaultView }`(홈편집·블로그 설정·블로그 정보 모두 이 API 하나, 2026-11-25) | 8-5, 8-6, 8-13, 8-15 |
 | 권한 관리 | 블로그 관리 > 팀블로그, 설정 > 차단 설정·차단된 글목록 | `GET /api/blog/members`, `POST /api/blog/members/invite`, `PATCH /api/blog/members/:id { role }`, `GET /api/blog/blocked`, 차단 설정은 댓글 설정의 `comments.spamToTrash`와 스팸 필터(`body[]`=차단할 단어, `name[]`=차단할 사용자) | 8-13, 8-15 |
 
@@ -190,27 +193,73 @@
 | 공감·공유 | 글 ♡·보내기 | `POST/DELETE /api/posts/:id/like`, `POST /api/posts/:id/share` | 8-2 | 최성원(2026-11-25) |
 | 북마크 | 글 책갈피, `/blog/bookmarks` | `PUT/DELETE /api/bookmarks/:postId`, `GET /api/bookmarks` | 8-14 | 최성원(2026-11-25) |
 | 이웃 | `/blog/me/neighbors`, 설정 > 이웃 관리 | `GET /api/neighbors`, `POST/DELETE /api/neighbors/:userId`, `GET/POST /api/neighbor-groups`, `PATCH /api/neighbors/:userId { groupId }`(그룹 이동), `GET /api/neighbors/requests` | 8-7, 8-15 | 최성원(2026-11-25) |
-| 알림 | `/blog/notice`, 위 막대 🔔, 블로그 홈 내 소식 | `GET/DELETE /api/notifications`, `DELETE /api/notifications/:id`, `POST /api/notifications/read`, `GET /api/me/activity` + 댓글·공감·이웃 신청 때 알림 만들기 | 8-9, 8-10 | 최성원(2026-11-25) |
+| 알림 | `/blog/notice`, 위 막대 🔔, 블로그 홈 내 소식 | `GET/DELETE /api/notifications`, `DELETE /api/notifications/:id`, `POST /api/notifications/read`, `GET /api/me/activity` + 댓글·공감·이웃 신청 때 알림 만들기(댓글·답글 알림은 박세웅의 댓글 쓰기 API에 최성원이 넣고 박세웅에게 리뷰 요청, 2026-12-09) | 8-9, 8-10 | 최성원(2026-11-25) |
 | 통계 | `/blog/me/stats`, 블로그 관리 홈·방문 통계·유입 경로 | `GET /api/stats`, `GET /api/stats/summary`, `GET /api/stats/inflow`, `GET /api/stats/referrers`, `POST /api/posts/:id/read`(조회 기록) | 8-4, 8-8, 8-13 | 최성원(2026-11-25) |
 | 블로그 꾸미기 설정 | 블로그 관리 > 사이드바·메뉴·나의 링크·모바일·플러그인·콘텐츠 설정, 설정 > 기본 서체·콘텐츠 공유 | `PUT /api/blog/sidebar`, `PUT /api/blog/menu`, `PUT /api/blog/links`, `PUT /api/blog/plugins/:id`, `PATCH /api/blog/settings { sidebar, mobile, contents, font, share, timezone }` | 8-13, 8-15 | 최성원(2026-11-25) |
 | 블로그 초기화 | 설정 > 블로그 초기화 | `POST /api/blog/reset`(글·사진·동영상·댓글·카테고리·R2 파일 삭제, 재확인) — 여러 영역 표를 함께 지운다 | 8-15 | 최성원(2026-11-25) |
+| 방명록 | 블로그 방명록 쓰기 화면(새로 만듦), 블로그 관리 > 방명록 관리, 방명록 설정 | 방명록 표·쓰기·목록·관리·휴지통 API, `PATCH /api/blog/settings { comments: { guestbook, guestbookWho, guestAudience } }` | 8-13, 8-15 | 최성원(2026-12-09, 원래 박세웅) |
+| Google 로그인 | 로그인 화면 [Google로 로그인] | `GET /api/auth/google/start`, `GET /api/auth/google/callback`(코드 교환→사용자 조회·생성→같은 JWT 발급) | 0, 9 | 최성원(2026-12-09, 원래 박세웅) |
+| 장소 | 글쓰기 1행 "장소", 글 보기의 지도 | 장소 검색 API, 네이버·구글 지도 SDK(움직이는 지도) | 2-9 | 최성원(2026-12-09, 원래 정민성) |
+| 마크다운 미리보기·관리자 화면 | 글쓰기, 관리자 화면 | 명세 (1)-선택1 마크다운 미리보기 전부, 명세 (2)-선택1 관리자 화면(API는 박세웅) | — | 최성원(2026-12-09) |
 
 #### 화면에는 있지만 `button_action.md`에 API가 없어 추가로 구현해야 하는 것
 
 | 할 일 | 이유 | 담당 |
 | --- | --- | --- |
-| 회원가입·로그인 API와 로그인·회원가입 화면 | 명세 필수인 이메일·비밀번호 회원가입·로그인(bcrypt 해시, JWT 발급)과 추가 방식인 Google 로그인(로그인 뒤 같은 JWT 발급)의 API, 로그인·회원가입 화면이 필요하다. 방법은 `button_action.md` 0절·9절에 적었다(blog-cms #65). OAuth 클라이언트는 2026-11-25 팀장이 발급했다(Google Cloud 프로젝트 `blog-cms-515807`, 클라이언트 `blog-cms-local`, 리디렉션 `http://localhost:8787/api/auth/google/callback`, 테스트 사용자 3명). 값은 팀장이 DM으로 전달하고 각자 맨 위 `/.dev.vars`에 둔다 | API 박세웅, 로그인·회원가입 화면 프론트 |
-| 공개 범위 문장 고치기 | 기준은 `button_action.md` 8-1절(2026-11-20 결정: 글마다 공개/비공개, 다른 사람은 공개 글만, 작성자는 모두)이다. 문서는 2026-11-25 8-1절 기준으로 고쳤다(blog-cms #37: 저장 값은 화면과 같은 소문자, 이웃공개·서로이웃공개는 이웃 기능 전까지 받지 않음). 피드·검색·이웃·남의 블로그 글 목록이 이 기준으로 공개 글을 보여 준다 | 정민성(글 권한) |
+| 회원가입·로그인 API와 로그인·회원가입 화면 | 명세 필수인 이메일·비밀번호 회원가입·로그인(bcrypt 해시, JWT 발급)과 추가 방식인 Google 로그인(로그인 뒤 같은 JWT 발급)의 API, 로그인·회원가입 화면이 필요하다. 방법은 `button_action.md` 0절·9절에 적었다(blog-cms #65). OAuth 클라이언트는 2026-11-25 팀장이 발급했다(Google Cloud 프로젝트 `blog-cms-515807`, 클라이언트 `blog-cms-local`, 리디렉션 `http://localhost:8787/api/auth/google/callback`, 테스트 사용자 3명). 값은 팀장이 DM으로 전달하고 각자 맨 위 `/.dev.vars`에 둔다. 이메일·비밀번호 회원가입·로그인과 화면은 완료(2026-12-09). Google 로그인 API는 최성원이 만든다 | API 박세웅(Google 로그인은 최성원), 로그인·회원가입 화면 프론트 |
+| 공개 범위 문장 고치기 | 기준은 `button_action.md` 8-1절(2026-11-20 결정: 글마다 공개/비공개, 다른 사람은 공개 글만, 작성자는 모두)이다. 문서는 2026-11-25 8-1절 기준으로 고쳤다(blog-cms #37: 저장 값은 화면과 같은 소문자, 이웃공개·서로이웃공개는 이웃 기능 전까지 받지 않음). 피드·검색·이웃·남의 블로그 글 목록이 이 기준으로 공개 글을 보여 준다. **이웃 기능(`neighbors` 표, 0022)이 생겼으므로 2026-12-09부터 이웃공개·서로이웃공개와 보호 글(비밀번호)을 받는다** | 정민성(글 권한) |
 | 글 종류(공지·서식·페이지) 저장 | 관리 메뉴 [글쓰기 ⌄]가 `/blog/write?type=notice\|template\|page`로 가지만 저장 형식이 없다 → `posts`에 종류 열 | 정민성 |
 | 기존 글 불러와 수정·삭제 | 글 관리 [수정]과 글 화면 ⋯ [수정하기]가 `/blog/write?id=`로 가지만 불러오기가 없다 → `GET /api/posts/:id?for=edit`(편집기 형식 + revision). 글 화면 ⋯ [삭제하기]는 `DELETE /api/posts { ids: [id] }`(8-4) | 정민성(프론트 연결은 프론트) |
 | 태그 목록·태그별 글 | 사이드바 태그 모듈, 태그 검색 → `GET /api/tags`, 태그로 글 찾기 | 정민성 |
 | 버려진 사진 정리 | 글에 묶이지 않은 사진을 하루 뒤 지우는 정리 작업 → Workers 예약 실행(Cron Triggers)으로 D1·R2 정리 | 정민성 |
 | 중복 저장 키 정리 | `idempotency_keys`를 24시간 뒤 지우는 정리 작업 | 공통 기반 담당(최성원) |
-| 신고 처리 | 신고를 받기만 하고 처리 규칙이 없다 → 관리자(`role='admin'`)가 확인해 숨기거나 지운다. 관리자 화면은 명세 선택 | 박세웅 |
+| 신고 처리 | 신고를 받기만 하고 처리 규칙이 없다 → 관리자(`role='admin'`)가 확인해 숨기거나 지운다. 관리자 화면은 명세 선택. 신고 처리 API는 완료(blog-cms #183) | 박세웅(API), 최성원(관리자 화면, 2026-12-09) |
 | 글 메타 태그·사이트맵·robots·RSS 출력 | SPA라 서버가 따로 만들어 줘야 검색엔진에 노출된다 | 최성원 |
 | D1 마이그레이션 만들기 | `button_action.md` 0-2절 표(2026-11-25 SQLite 문법으로 수정, 제안)를 각 영역의 `/backend/migrations/` 마이그레이션 파일로 만든다 | 각 영역 담당, 검토 최성원 |
 | API 요청·응답 타입 폴더 `/api/` 만들기 | 2026-11-24 결정: `blog-cms` 맨 위 `/api/`에 TypeScript 타입만 둔다. 영역별 파일(예: `/api/posts.ts`, `/api/comments.ts`, `/api/users.ts`), 공통 응답·오류 모양은 `/api/common.ts` | 각 영역 백엔드 담당이 자기 타입 작성, 폴더·`common.ts`는 공통 기반 담당(최성원) |
 | 프론트 연결 | 더미 데이터를 API 호출로 바꾸고 `button_action.md` 6절의 공통 호출 함수를 만든다 | 프론트 파트 |
+
+#### 2026-12-09 남은 작업 배분 (팀장 결정, 마감 2026-12-11(금))
+
+2026-12-09 `main`(운영 배포본) 기준으로 서버 API와 화면을 대조해 아직 없는 것만 나눴다. 위 영역 표와 다르면 이 절이 우선한다. 항목마다 이슈 1개 = 세부 작업 브랜치 1개 = PR 1개로 하고, 위에서부터 순서대로 한다. API 모양은 `button_action.md`의 해당 절을 따른다. "제안"이라고 적은 것은 담당자가 이슈에 적고 진행하되 팀장이 바꿀 수 있다.
+
+**정민성 (콘텐츠 관리)**
+
+| 순서 | 할 일 | 내용 | 기준 절 |
+| --- | --- | --- | --- |
+| 1 | 이웃공개·서로이웃공개 글 | 발행·수정·`PATCH /api/posts/bulk`·`GET /api/manage/posts`의 `state`에서 `neighbor`·`mutual`을 받는다(지금은 400). 읽기 규칙: `neighbor`는 보는 사람이 작성자를 이웃으로 추가했을 때(`neighbors`에서 `user_id`=보는 사람, `target_id`=작성자), `mutual`은 서로 추가했을 때만 보이고 나머지는 비공개 글처럼 404. `GET /api/posts/:id`, 블로그 글 목록, 태그·카테고리 글 수에 적용한다. 댓글 API가 같은 읽기 규칙을 쓰는지 박세웅과 확인한다. 피드(`/api/feed`)는 최성원이 맞춘다. `neighbors`(0022)는 외래 키 없이 조회만 한다 | 8-1 |
+| 2 | 보호 글(비밀번호, 티스토리식) | `visibility`에 `protected`를 더한다(0002의 CHECK에 없어 `posts` 표를 새로 만드는 마이그레이션, 0008). 발행·수정 때 `password`를 받아 bcrypt 해시로 저장하고 어떤 응답에도 넣지 않는다. 남이 보면 목록은 제목만(요약·대표 사진 없음), `GET /api/posts/:id`는 본문 없이 `protected: true`, `POST /api/posts/:id/unlock { password }`가 맞으면 본문·틀리면 403 "비밀번호가 틀렸어요."(사용자당 분당 횟수 제한). 작성자 본인은 비밀번호 없이 본다. 글 관리 `state=protected`와 콘텐츠 설정 기본 글 상태 "보호"도 받는다. 제안: 일괄 변경으로는 보호로 바꿀 수 없다(400, 글마다 비밀번호가 필요). 비밀번호 입력 화면은 최성원 | 8-1, 8-13 |
+| 3 | 공지·페이지·서식 관리 | 공지: `is_notice`는 이미 저장되므로 `GET /api/manage/notices?page=&q=`(제목 검색)·`DELETE /api/manage/notices { ids }`. 페이지·서식: `posts`에 `kind`(`post`·`page`·`template`, 기본 `post`) 열을 더하고(0008), 임시저장·발행 때 받는다. 블로그 글 목록·태그·카테고리 글 수에는 `post`만 나온다. 서식은 발행 없이 저장만 한다. `GET/DELETE /api/manage/pages`·`/api/manage/templates`(20개씩, 제목 검색). 글쓰기 `?type=` 화면 연결은 최성원 | 8-13 |
+| 4 | 발행 기본값 | `GET /api/posts/publish-defaults` → `{ categoryId, visibility, options, topic }`. 발행 때 `keepDefault: true`면 `user_publish_defaults`(사용자당 한 줄, 0009)에 저장한다(지금은 받기만 하고 버림) | 1-3 |
+| 5 | 링크 카드 | `POST /api/link-preview { url }` → `{ title, description, image, siteName }`, 실패하면 `{ status: "unavailable" }`. 2-7의 안전 장치 전부(http/https·80/443만, 아이디·비밀번호가 든 주소 거절, 사설·내부 IP 차단 — Workers에는 DNS 조회 함수가 없어 DoH로 먼저 확인, 리다이렉트 3번·단계마다 재검사, 5초, 앞 64KB, title 100자·description 300자 글자만, 사용자당 분당 제한). 본문에 `oglink` 노드(`url`·`title`·`description`·`image`·`siteName`)를 `post-document.ts`에 더한다 | 2-7 |
+| 6 | 사진 편집 저장 | 편집은 화면 canvas(최성원). 서버는 `POST /api/media/images`가 원본 id(`editedFrom`)를 받아 `media.edited_from`(0005에 열 있음)에 저장하고, 원본이 내 사진인지 확인한다. 원본은 마지막 사본이 지워질 때 함께 지운다(#201과 연결) | 3-2 |
+| 7 | 버려진 사진·파일 정리 | blog-cms #201 마무리 | — |
+| 8 | 예약 발행(명세 (1)-선택2) | `publishAt` 400을 풀고 미래 시각만 받는다(최대 범위는 이슈에 정함). 예약하면 `status`는 `DRAFT` 그대로 `publish_at`에 저장하고, 예약 작업(Cron Triggers)이 시간이 된 글을 발행한다(`published_at`=`publish_at`). 지금 cron은 매시 정각이다 — 제안: 5분 간격. 예약 취소·시각 변경, 글 관리·임시저장 목록에 예약 시각 표시 칸. 발행 창의 예약 화면 연결은 최성원 | 1-3 |
+| 9 | 수정 이력(명세 (1)-선택2) | `post_revisions`(`post_id`, `revision`, `title`, `doc`, `created_at`, 0009). 발행한 글을 고칠 때마다 이전 제목·본문을 남긴다. `GET /api/posts/:id/revisions`, `GET /api/posts/:id/revisions/:rev`, `POST /api/posts/:id/revisions/:rev/restore`. 본인만, 남이면 404 | 1-3 |
+| 10 | TipTap 검토 | 서버 저장 검증(`post-document.ts`)은 완료. 최성원이 편집기를 TipTap으로 바꾼 PR에서 저장 JSON과 `plain_text` 추출을 검토한다 | 0-1, 2-2 |
+
+- 정민성이 하지 않는 것: 맞춤법(뺌), 장소 검색·지도(최성원), 마크다운 미리보기(최성원), 슬러그·메타 태그·sitemap(보류, 최성원), 글 공감·북마크·통계·검색(최성원).
+
+**박세웅 (사용자·댓글)**
+
+| 순서 | 할 일 | 내용 | 기준 절 |
+| --- | --- | --- | --- |
+| 1 | 관리자 API(명세 (2)-선택1) | 신고 목록·상세·처리(`/api/admin/reports`)는 완료. 더한다: `GET /api/admin/users?q=&page=` → `{ id, loginId, nickname, email, role, createdAt }`(20개씩), `PATCH /api/admin/users/:id { role: "user" \| "admin" }`. 관리자만(아니면 403), 자기 자신 해제와 마지막 관리자 해제는 막는다. 역할을 바꾸면 바로 반영되는지(JWT의 `role`과 `users` 표 중 무엇을 보는지) 확인하고, 다음 로그인까지 옛 권한이 남으면 고친다. 관리자 화면은 최성원 | 8-3 |
+| 2 | 댓글 좋아요 | `POST/DELETE /api/comments/:id/like` → `{ liked, likeCount }`, `comment_likes`(`comment_id`, `user_id`, `created_at`). 댓글 목록 응답에 `likeCount`·`liked`. 지운 댓글·읽을 수 없는 글의 댓글은 404 | 8-3 |
+| 3 | 댓글 모음 | `GET /api/me/comments?cursor=` → `{ data: [{ id, postId, postTitle, userId, text, at }], nextCursor }`, 20개씩, 내 글에 달린 댓글 최신순, 지운 댓글·지운 글 제외, 비로그인 401 | 8-5 |
+| 4 | 댓글 관리·휴지통 | `GET /api/manage/comments?trash=&view=&q=&page=`(내 블로그 글의 댓글만, `view` 전체·댓글·답글, 줄은 작성자·내용·글 제목·날짜), `POST /api/manage/comments/trash { ids }`, `POST /api/manage/comments/restore { ids }`, `DELETE /api/manage/comments { ids }`(영구 삭제). 지금은 `deleted_at`이 휴지통 역할 — 영구 삭제 때 답글이 남은 댓글의 처리를 이슈에 정한다. 방명록은 최성원 | 8-13 |
+| 5 | 댓글 설정·스팸 필터·차단 | `PATCH /api/blog/settings { comments: { spamToTrash, commentAudience } }`(`blog-settings-schema.ts`에 `comments` 칸을 박세웅이 더해도 된다. 방명록 칸 `guestbook`·`guestbookWho`·`guestAudience`는 최성원). 제안: `login`(비로그인 댓글) 칸은 뺀다 — 로그인해야 블로그를 볼 수 있어 의미가 없다(화면은 최성원이 정리). `commentAudience`(전체공개·이웃·서로이웃·사용 안 함)는 댓글 쓰기에서 확인해 403(`neighbors`는 조회만). `GET/PUT /api/blog/spam-filters { ip[], site[], body[], name[] }` — 새 댓글이 필터에 걸리고 `spamToTrash`가 켜져 있으면 바로 휴지통. IP 저장 여부·보관 기간은 개인정보라 이슈에 정한다. `GET /api/blog/blocked`(필터에 걸려 휴지통에 간 댓글) | 8-13, 8-15 |
+| 6 | 프로필 확장 | `PATCH /api/blog`에 `image`(프로필 사진)·`cover`·`icon`·`favicon`(내가 올린 사진 id인지 확인), `phone`·`address`(개인정보라 동의 여부와 공개 여부를 함께 받음), `sections [{ key, visible, order }]`, `defaultView`(`grid`·`list`·`card`). `GET /api/blogs/:userId`에 `avatar`·`cover`·`intro`·`neighborCount`(`neighbors` 수)·`defaultView`·`sections`·카테고리 표시 설정(`nameLength`·`showCount`). `todayViews`·`totalViews`는 통계(최성원)가 생기기 전까지 뺀다. 커버 스타일·주소 검색은 미정이라 하지 않는다 | 8-5, 8-6, 8-13, 8-15 |
+| 7 | 팀블로그 | `GET /api/blog/members`, `POST /api/blog/members/invite { email }`, `PATCH /api/blog/members/:id { role }`, 멤버 내보내기, `blog_members`. 초대 수락 방법(알림 사용 여부)과 역할 종류(예: 소유자·관리자·필자)는 이슈에 정한다. 멤버가 남의 블로그에 글을 쓰는 부분은 정민성 글 API와 겹치므로 이슈에서 범위를 먼저 나눈다 | 8-13 |
+
+- 댓글·답글 알림은 최성원이 박세웅의 댓글 쓰기 API에 `notifications` 넣기를 더하고 박세웅에게 리뷰를 요청한다.
+- 박세웅이 하지 않는 것: Google 로그인(최성원), 방명록 전부(최성원), 관리자 화면(최성원), 글 공감·북마크·통계(최성원).
+
+**최성원**
+
+- 화면 전부(위 두 사람 API의 화면 연결 포함), TipTap 편집기, 마크다운 미리보기, 관리자 화면, 사진 편집 canvas, 맞춤법 버튼 지우기.
+- Google 로그인 API(하루길 `vscodereader/harugil`의 Google 로그인 코드 재사용), 장소 검색·네이버·구글 지도 SDK(움직이는 지도, 하루길 코드 재사용), 방명록(표·API·화면), 이웃 그룹 목록·수정·삭제·그룹 이동, 대화 안 읽음 수 화면 연결, 댓글·답글 알림 만들기, 글 공감·공유·북마크·통계·검색·핫토픽·이달의 블로그, 블로그 초기화.
+- 뒤로 미룬 것(1절): (3) SEO 및 성능 최적화(슬러그·메타 태그·sitemap·캐싱·응답 시간 비교·Lighthouse·SSR), 운영자 화면 전체 작업.
 
 ### 이번 팀의 필수 실행 안내 — 처음 GitHub를 사용하는 팀원도 동일하게 적용
 
@@ -254,6 +303,7 @@
 - 표·열·인덱스를 바꾸는 SQL은 D1 마이그레이션 파일로만 관리한다. `backend` 폴더에서 `pnpm exec wrangler d1 migrations create blog-cms-db <설명> --config ../wrangler.jsonc`로 번호 붙은 SQL 파일을 만든다. 파일은 `/backend/migrations/`에 둔다(`/wrangler.jsonc`의 `migrations_dir`).
 - 이미 병합된 마이그레이션 파일은 고치지 않고, 바꿀 내용은 새 번호 파일로 추가한다.
 - 여러 명이 동시에 같은 번호를 만들지 않도록 번호를 담당자별로 나눈다(2026-11-25 팀장 결정): `0001` 공통 기반(사용 중), 정민성 `0002`~`0009`, 박세웅 `0010`~`0019`, 최성원 `0020`~. 명령이 다음 번호를 자동으로 붙이면 파일 이름의 번호를 자기 번호대로 바꾼다. 번호대가 다른 표끼리는 외래 키로 서로 참조하지 않는다(적용 순서와 무관하게 만들어지도록).
+- 2026-12-09 기준 정민성 번호는 `0008`·`0009` 두 개만 남았다. 정민성의 표 변경(보호 글·글 종류·발행 기본값·수정 이력)은 이 두 파일에 묶는다. 박세웅은 `0015`~`0019`를 쓴다.
 - 로컬 적용은 `backend` 폴더에서 `pnpm db:migrate:local`로 한다. 운영 적용(`--remote`)은 팀장 승인 후 팀장이 한다.
 - DB 구조를 바꾸는 작업은 이슈에 바뀌는 표·열과 이유를 적고, PR 본문 "배포 전" 절에 운영에 적용할 마이그레이션 파일 이름을 적는다.
 - 검증은 타입 검사 → 테스트 → 로컬 D1에 마이그레이션 적용 후 API 통합 검사 → 빌드 순서로 하고, 실제 실행한 명령과 결과 숫자를 적는다.
@@ -286,12 +336,12 @@ main
     │   ├── feat/backend-common-idempotency  # Idempotency-Key, revision(If-Match), 키 정리 작업
     │   └── feat/backend-common-api-types    # /api 폴더와 common.ts
     ├── feat/backend-auth                    # 박세웅
-    │   ├── feat/backend-auth-google-login   # Google OAuth 시작·콜백, 사용자 생성, JWT 발급
+    │   ├── feat/backend-auth-google-login   # Google OAuth 시작·콜백, 사용자 생성, JWT 발급 — 2026-12-09부터 최성원
     │   ├── feat/backend-auth-me             # GET·PATCH /api/me, 로그아웃
     │   └── feat/backend-auth-permission     # 로그인 확인 401·주인 확인 403·남의 비공개 404
     ├── feat/backend-comment                 # 박세웅
     │   ├── feat/backend-comment-crud        # 댓글 작성·수정·삭제·좋아요
-    │   ├── feat/backend-comment-manage      # 댓글·방명록 관리, 휴지통, 댓글 설정, 스팸 필터
+    │   ├── feat/backend-comment-manage      # 댓글·방명록 관리, 휴지통, 댓글 설정, 스팸 필터 — 방명록은 2026-12-09부터 최성원
     │   └── feat/backend-comment-report      # 신고 접수와 처리
     ├── feat/backend-profile                 # 박세웅
     │   ├── feat/backend-profile-blog-info   # 프로필·홈편집·블로그 정보
@@ -309,8 +359,8 @@ main
     │   └── feat/backend-media-cleanup       # 버려진 사진 정리(Cron Triggers)
     ├── feat/backend-editor                  # 정민성
     │   ├── feat/backend-editor-link-preview # 링크 카드 미리보기
-    │   ├── feat/backend-editor-place        # 장소 검색·지도 — 네이버·구글
-    │   └── feat/backend-editor-spellcheck   # 맞춤법 — 제공처 미정
+    │   ├── feat/backend-editor-place        # 장소 검색·지도 — 네이버·구글, 움직이는 지도 — 2026-12-09부터 최성원
+    │   └── feat/backend-editor-spellcheck   # 맞춤법 — 2026-12-09 기능을 빼서 쓰지 않음
     ├── feat/backend-seo                     # 최성원
     │   ├── feat/backend-seo-url             # 글 주소 규칙, 블로그 주소 설정
     │   ├── feat/backend-seo-meta            # 글 페이지 메타 태그(og) 넣기
@@ -339,7 +389,8 @@ main
         └── feat/backend-blog-setting-reset  # 블로그 초기화
 ```
 
-- 아직 정하지 않은 것이 있는 브랜치: 맞춤법 제공처(`feat/backend-editor-spellcheck`), 글 속 장소 지도 방식(`feat/backend-editor-place`, 이미지 또는 움직이는 지도), Google OAuth 운영 테스트 방법(`feat/backend-auth-google-login`, 로컬은 위 OAuth 클라이언트로 정해짐), 백엔드 폴더를 담당자별로 나눌지(보류), 운영 주소(도메인, `feat/backend-seo-*`).
+- 2026-12-09 정한 것: 맞춤법은 뺀다(`feat/backend-editor-spellcheck` 쓰지 않음), 글 속 장소 지도는 움직이는 지도(`feat/backend-editor-place`, 최성원), 보호 글은 글마다 비밀번호를 정하는 방식(티스토리식, 정민성).
+- 아직 정하지 않은 것이 있는 브랜치: Google OAuth 운영 테스트 방법(`feat/backend-auth-google-login`, 로컬은 위 OAuth 클라이언트로 정해짐), 백엔드 폴더를 담당자별로 나눌지(보류), 운영 주소(도메인, `feat/backend-seo-*`).
 - 과제 명세로 새로 필요한 세부 작업(예: 이메일·비밀번호 회원가입·로그인, 대댓글, 관리자 역할, 슬러그, 응답 시간 측정)은 위 기능 브랜치 아래에 이름 규칙대로 세부 작업 브랜치를 만들어 진행한다.
 - 공통 뼈대(`feat/backend-common-setup`)는 2026-11-25 `backend`에 병합됐다(이슈 #20, PR #21·#22). 각 세부 작업은 `backend`를 받아 이 뼈대 위에서 시작한다.
 
