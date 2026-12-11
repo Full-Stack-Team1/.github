@@ -1,6 +1,6 @@
 # Full Stack Team1 공동작업규칙
 
-관리: @vscodereader(최성원, 팀장) · 수정일: 2026-12-09 (남은 작업 배분·담당 변경 반영, 4절 "2026-12-09 남은 작업 배분")
+관리: @vscodereader(최성원, 팀장) · 수정일: 2026-12-11 (블로그 초기화 때 남기는 칸, 스팸 필터·블로그 정보 새 칸·블록 정렬 화면 연결 완료, 프론트 PR 팀장 단독 병합 반영)
 
 모든 팀원과 AI는 작업 전에 이 파일 전체를 읽는다. **1절 "과제 명세"의 필수 항목은 이 문서의 다른 모든 규칙·결정보다 우선한다.** 사용자 지시가 규칙과 다르면 최신 지시를 따르고 문서도 함께 갱신한다. 이전 대화 없이 이 파일과 해당 개발 저장소의 실제 설계·설정으로 작업을 이어갈 수 있어야 한다.
 
@@ -196,7 +196,7 @@
 | 알림 | `/blog/notice`, 위 막대 🔔, 블로그 홈 내 소식 | `GET/DELETE /api/notifications`, `DELETE /api/notifications/:id`, `POST /api/notifications/read`, `GET /api/me/activity` + 댓글·공감·이웃 신청 때 알림 만들기(댓글·답글 알림은 박세웅의 댓글 쓰기 API에 최성원이 넣고 박세웅에게 리뷰 요청, 2026-12-09) | 8-9, 8-10 | 최성원(2026-11-25) |
 | 통계 | `/blog/me/stats`, 블로그 관리 홈·방문 통계·유입 경로 | `GET /api/stats`, `GET /api/stats/summary`, `GET /api/stats/inflow`, `GET /api/stats/referrers`, `POST /api/posts/:id/read`(조회 기록) | 8-4, 8-8, 8-13 | 최성원(2026-11-25) |
 | 블로그 꾸미기 설정 | 블로그 관리 > 사이드바·메뉴·나의 링크·모바일·플러그인·콘텐츠 설정, 설정 > 기본 서체·콘텐츠 공유 | `PUT /api/blog/sidebar`, `PUT /api/blog/menu`, `PUT /api/blog/links`, `PUT /api/blog/plugins/:id`, `PATCH /api/blog/settings { sidebar, mobile, contents, font, share, timezone }` | 8-13, 8-15 | 최성원(2026-11-25) |
-| 블로그 초기화 | 설정 > 블로그 초기화 | `POST /api/blog/reset`(글·사진·동영상·댓글·카테고리·R2 파일 삭제, 재확인) — 여러 영역 표를 함께 지운다 | 8-15 | 최성원(2026-11-25) |
+| 블로그 초기화 | 설정 > 블로그 초기화 | `POST /api/blog/reset`(글·사진·동영상·댓글·카테고리·R2 파일 삭제, 재확인) — 여러 영역 표를 함께 지운다. **블로그 정보의 전화번호(동의·공개 여부 포함)·영역 보이기(`sections`)·기본 보기(`defaultView`)는 지우지 않고 남긴다**(2026-12-11 팀장 결정, 프로필 사진·커버·아이콘·파비콘 칸만 비움) | 8-15 | 최성원(2026-11-25) |
 | 방명록 | 블로그 방명록 쓰기 화면(새로 만듦), 블로그 관리 > 방명록 관리, 방명록 설정 | 방명록 표·쓰기·목록·관리·휴지통 API, `PATCH /api/blog/settings { comments: { guestbook, guestbookWho, guestAudience } }` | 8-13, 8-15 | 최성원(2026-12-09, 원래 박세웅) |
 | Google 로그인 | 로그인 화면 [Google로 로그인] | `GET /api/auth/google/start`, `GET /api/auth/google/callback`(코드 교환→사용자 조회·생성→같은 JWT 발급) | 0, 9 | 최성원(2026-12-09, 원래 박세웅) |
 | 장소 | 글쓰기 1행 "장소", 글 보기의 지도 | 장소 검색 API, 네이버·구글 지도 SDK(움직이는 지도) | 2-9 | 최성원(2026-12-09, 원래 정민성) |
@@ -236,7 +236,7 @@
 | 7 | 버려진 사진·파일 정리 | blog-cms #201 마무리 | — |
 | 8 | 예약 발행(명세 (1)-선택2) | `publishAt` 400을 풀고 미래 시각만 받는다(최대 범위는 이슈에 정함). 예약하면 `status`는 `DRAFT` 그대로 `publish_at`에 저장하고, 예약 작업(Cron Triggers)이 시간이 된 글을 발행한다(`published_at`=`publish_at`). 지금 cron은 매시 정각이다 — 제안: 5분 간격. 예약 취소·시각 변경, 글 관리·임시저장 목록에 예약 시각 표시 칸. 발행 창의 예약 화면 연결은 최성원 | 1-3 |
 | 9 | 수정 이력(명세 (1)-선택2) | `post_revisions`(`post_id`, `revision`, `title`, `doc`, `created_at`, 0009). 발행한 글을 고칠 때마다 이전 제목·본문을 남긴다. `GET /api/posts/:id/revisions`, `GET /api/posts/:id/revisions/:rev`, `POST /api/posts/:id/revisions/:rev/restore`. 본인만, 남이면 404 | 1-3 |
-| 10 | TipTap 검토 | 서버 저장 검증(`post-document.ts`)은 완료. 최성원이 편집기를 TipTap으로 바꾼 PR에서 저장 JSON과 `plain_text` 추출을 검토한다 | 0-1, 2-2 |
+| 10 | TipTap 검토 | 서버 저장 검증(`post-document.ts`)은 완료. 최성원이 편집기를 TipTap으로 바꾼 PR에서 저장 JSON과 `plain_text` 추출을 검토한다. 리뷰 ①(사진·구분선·장소·파일·링크 카드·표·코드 블록의 `align` 저장)은 반영 완료(#386, 글 보기 구분선 표시 #413 → #414·#415, 2026-12-11) | 0-1, 2-2 |
 
 - 정민성이 하지 않는 것: 맞춤법(뺌), 장소 검색·지도(최성원), 마크다운 미리보기(최성원), 슬러그·메타 태그·sitemap(보류, 최성원), 글 공감·북마크·통계·검색(최성원).
 
@@ -248,8 +248,8 @@
 | 2 | 댓글 좋아요 | `POST/DELETE /api/comments/:id/like` → `{ liked, likeCount }`, `comment_likes`(`comment_id`, `user_id`, `created_at`). 댓글 목록 응답에 `likeCount`·`liked`. 지운 댓글·읽을 수 없는 글의 댓글은 404 | 8-3 |
 | 3 | 댓글 모음 | `GET /api/me/comments?cursor=` → `{ data: [{ id, postId, postTitle, userId, text, at }], nextCursor }`, 20개씩, 내 글에 달린 댓글 최신순, 지운 댓글·지운 글 제외, 비로그인 401 | 8-5 |
 | 4 | 댓글 관리·휴지통 | `GET /api/manage/comments?trash=&view=&q=&page=`(내 블로그 글의 댓글만, `view` 전체·댓글·답글, 줄은 작성자·내용·글 제목·날짜), `POST /api/manage/comments/trash { ids }`, `POST /api/manage/comments/restore { ids }`, `DELETE /api/manage/comments { ids }`(영구 삭제). 지금은 `deleted_at`이 휴지통 역할 — 영구 삭제 때 답글이 남은 댓글의 처리를 이슈에 정한다. 방명록은 최성원 | 8-13 |
-| 5 | 댓글 설정·스팸 필터·차단 | `PATCH /api/blog/settings { comments: { spamToTrash, commentAudience } }`(`blog-settings-schema.ts`에 `comments` 칸을 박세웅이 더해도 된다. 방명록 칸 `guestbook`·`guestbookWho`·`guestAudience`는 최성원). 제안: `login`(비로그인 댓글) 칸은 뺀다 — 로그인해야 블로그를 볼 수 있어 의미가 없다(화면은 최성원이 정리). `commentAudience`(전체공개·이웃·서로이웃·사용 안 함)는 댓글 쓰기에서 확인해 403(`neighbors`는 조회만). `GET/PUT /api/blog/spam-filters { ip[], site[], body[], name[] }` — 새 댓글이 필터에 걸리고 `spamToTrash`가 켜져 있으면 바로 휴지통. IP 저장 여부·보관 기간은 개인정보라 이슈에 정한다. `GET /api/blog/blocked`(필터에 걸려 휴지통에 간 댓글) | 8-13, 8-15 |
-| 6 | 프로필 확장 | `PATCH /api/blog`에 `image`(프로필 사진)·`cover`·`icon`·`favicon`(내가 올린 사진 id인지 확인), `phone`·`address`(개인정보라 동의 여부와 공개 여부를 함께 받음), `sections [{ key, visible, order }]`, `defaultView`(`grid`·`list`·`card`). `GET /api/blogs/:userId`에 `avatar`·`cover`·`intro`·`neighborCount`(`neighbors` 수)·`defaultView`·`sections`·카테고리 표시 설정(`nameLength`·`showCount`). `todayViews`·`totalViews`는 통계(최성원)가 생기기 전까지 뺀다. 커버 스타일·주소 검색은 미정이라 하지 않는다 | 8-5, 8-6, 8-13, 8-15 |
+| 5 | 댓글 설정·스팸 필터·차단 | `PATCH /api/blog/settings { comments: { spamToTrash, commentAudience } }`(`blog-settings-schema.ts`에 `comments` 칸을 박세웅이 더해도 된다. 방명록 칸 `guestbook`·`guestbookWho`·`guestAudience`는 최성원). 제안: `login`(비로그인 댓글) 칸은 뺀다 — 로그인해야 블로그를 볼 수 있어 의미가 없다(화면은 최성원이 정리). `commentAudience`(전체공개·이웃·서로이웃·사용 안 함)는 댓글 쓰기에서 확인해 403(`neighbors`는 조회만). `GET/PUT /api/blog/spam-filters { ip[], site[], body[], name[] }` — 새 댓글이 필터에 걸리고 `spamToTrash`가 켜져 있으면 바로 휴지통. IP 저장 여부·보관 기간은 개인정보라 이슈에 정한다. `GET /api/blog/blocked`(필터에 걸려 휴지통에 간 댓글). **서버 완료(#375), 화면 연결 완료(#398 → #406·#407, 2026-12-11)** | 8-13, 8-15 |
+| 6 | 프로필 확장 | `PATCH /api/blog`에 `image`(프로필 사진)·`cover`·`icon`·`favicon`(내가 올린 사진 id인지 확인), `phone`·`address`(개인정보라 동의 여부와 공개 여부를 함께 받음), `sections [{ key, visible, order }]`, `defaultView`(`grid`·`list`·`card`). `GET /api/blogs/:userId`에 `avatar`·`cover`·`intro`·`neighborCount`(`neighbors` 수)·`defaultView`·`sections`·카테고리 표시 설정(`nameLength`·`showCount`). `todayViews`·`totalViews`는 통계(최성원)가 생기기 전까지 뺀다. 커버 스타일·주소 검색·영역 추가·순서 바꾸기는 과제 명세에 없어 뺀다(2026-12-11 팀장 결정). **서버 완료(#390 → #396, #400 → #401), 화면 연결 완료(#410 → #411·#412, 2026-12-11)** | 8-5, 8-6, 8-13, 8-15 |
 | 7 | 팀블로그 | `GET /api/blog/members`, `POST /api/blog/members/invite { email }`, `PATCH /api/blog/members/:id { role }`, 멤버 내보내기, `blog_members`. 초대 수락 방법(알림 사용 여부)과 역할 종류(예: 소유자·관리자·필자)는 이슈에 정한다. 멤버가 남의 블로그에 글을 쓰는 부분은 정민성 글 API와 겹치므로 이슈에서 범위를 먼저 나눈다 | 8-13 |
 
 - 댓글·답글 알림은 최성원이 박세웅의 댓글 쓰기 API에 `notifications` 넣기를 더하고 박세웅에게 리뷰를 요청한다.
@@ -555,6 +555,7 @@ Closes #이슈번호
 - 세부 작업 → 기능, 기능 → `front`/`backend`는 본인 제외 필수 검토자 전원 승인, 미해결 의견 없음, 필요한 검증 완료, 충돌 없음 및 최신 변경 재검토를 확인한 뒤 병합한다. **팀장 한 명의 LGTM/Approve가 다른 필수 검토자 승인을 대신하지 않는다.** 버튼이 활성화되어도 팀 절차를 생략하지 않는다.
 - `main` 반영은 위 조건에 더해 팀장 승인을 받는다(배포는 승인 없이 가능, 6절). 병합 권한이 없거나 버튼이 제한되면 팀장 또는 권한 있는 담당자에게 요청한다. 보호 설정을 임의로 바꾸거나 우회하지 않는다.
 - **팀장 단독 병합(그때그때 지정):** 팀장 @vscodereader가 특정 PR에 대해 "이번만 단독으로 병합한다"고 직접 밝힌 경우에만, 그 PR은 다른 필수 검토자의 승인 없이 팀장이 병합할 수 있다. PR 본문 "리뷰" 절에 팀장 결정으로 단독 병합한다는 사실과 날짜를 적고, 필수 검토자는 Reviewers 지정 또는 멘션으로 알려 병합 후에도 확인할 수 있게 한다. 팀장이 밝히지 않은 PR에는 적용하지 않으며, 다른 팀원은 이 예외를 쓸 수 없다.
+- **2026-12-11 팀장 결정(마감일 예외):** 최성원(@vscodereader)이 올리는 프론트 PR(세부 작업 → `front`, `front` → `main`)은 리뷰어를 지정하지 않고 팀장 단독으로 병합한다. PR 본문 "리뷰" 절에 "팀장 단독 병합(2026-12-11 팀장 @vscodereader 결정)"을 적는다. 다른 팀원 PR에는 적용하지 않는다.
 
 ### 공동개발규칙 문서 변경 — 팀장 단독 검토·승인으로 즉시 반영
 
